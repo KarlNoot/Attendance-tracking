@@ -6,26 +6,28 @@ public class Maestro {
     
     private int id;
     private Carrera carrera;
-    itson_id;
+    private int itson_id;
     private String nombre;
     private String correo;
     private String telefono;
     private String rfc;
     private String password;
-
-    public Maestro(int id, Carrera carrera, itson_id , String nombre, String correo, String telefono, String rfc, String password) {
+    
+    //constructor
+    public Maestro(int id, Carrera carrera, int itson_id, String nombre, String correo, String telefono, String rfc, String password) {
         this.id = id;
         this.carrera = carrera;
-        this.<error> = <error>;
+        this.itson_id = itson_id;
         this.nombre = nombre;
         this.correo = correo;
         this.telefono = telefono;
         this.rfc = rfc;
         this.password = password;
-        
-        
-        
     }
+    
+    
+
+    
 
     public Maestro() {
     }

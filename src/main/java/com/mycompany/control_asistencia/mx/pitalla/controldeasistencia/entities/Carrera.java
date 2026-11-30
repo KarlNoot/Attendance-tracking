@@ -19,7 +19,7 @@ public class Carrera {
     
     
 
-    //contructor vacío
+    
     
     
     //getters y setters
