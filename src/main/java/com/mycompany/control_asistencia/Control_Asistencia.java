@@ -26,7 +26,7 @@ public class Control_Asistencia extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tablaClases = new javax.swing.JTable();
+        tblClases = new javax.swing.JTable();
         jPanel4 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         btnEnviarCorreo = new javax.swing.JButton();
@@ -68,8 +68,8 @@ public class Control_Asistencia extends javax.swing.JFrame {
 
         jScrollPane1.setBorder(null);
 
-        tablaClases.setForeground(new java.awt.Color(39, 40, 47));
-        tablaClases.setModel(new javax.swing.table.DefaultTableModel(
+        tblClases.setForeground(new java.awt.Color(39, 40, 47));
+        tblClases.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
                 {null, null, null, null, null, null},
@@ -95,7 +95,7 @@ public class Control_Asistencia extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
-        jScrollPane1.setViewportView(tablaClases);
+        jScrollPane1.setViewportView(tblClases);
 
         jPanel4.setBackground(new java.awt.Color(48, 49, 54));
 
@@ -401,6 +401,11 @@ public class Control_Asistencia extends javax.swing.JFrame {
         jMenuBar1.add(jMenu5);
 
         jMenu6.setText("Carreras");
+        jMenu6.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMenu6MouseClicked(evt);
+            }
+        });
         jMenuBar1.add(jMenu6);
 
         setJMenuBar(jMenuBar1);
@@ -473,6 +478,11 @@ public class Control_Asistencia extends javax.swing.JFrame {
     private void jMenu1MenuKeyPressed(javax.swing.event.MenuKeyEvent evt) {//GEN-FIRST:event_jMenu1MenuKeyPressed
         // TODO add your handling code here:
     }//GEN-LAST:event_jMenu1MenuKeyPressed
+
+    private void jMenu6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu6MouseClicked
+    CarrerasJD ventana = new CarrerasJD(this, true);
+                ventana.setVisible(true);        // TODO add your handling code here:
+    }//GEN-LAST:event_jMenu6MouseClicked
     
     /*
      * @param args the command line arguments
@@ -535,6 +545,6 @@ public class Control_Asistencia extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tablaClases;
+    private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }
