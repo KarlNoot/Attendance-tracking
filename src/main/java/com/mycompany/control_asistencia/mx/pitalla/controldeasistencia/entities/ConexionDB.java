@@ -19,7 +19,7 @@ public class ConexionDB {
        // config.setUsername("pitalla-itson");
         //config.setPassword("Canica09.");
        
-        config.setJdbcUrl("jdbc:mysql:/46.225.62.138:3306/pitalla-itson?useSSL=false&serverTimezone=America/Hermosillo");
+        config.setJdbcUrl("jdbc:mysql://46.225.62.138:3306/pitalla-itson?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Hermosillo");
         config.setUsername("pitalla-itson");
         config.setPassword("Canica09.");
        
