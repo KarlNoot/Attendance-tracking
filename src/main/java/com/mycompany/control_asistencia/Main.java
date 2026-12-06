@@ -2,14 +2,14 @@ package com.mycompany.control_asistencia;
 
 import javax.swing.JOptionPane;
 
-public class Control_Asistencia extends javax.swing.JFrame {
+public class Main extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Control_Asistencia.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Main.class.getName());
 
     /**
      * Creates new form Control_Asistencia
      */
-    public Control_Asistencia() {
+    public Main() {
         initComponents();
         
     }
@@ -295,7 +295,7 @@ public class Control_Asistencia extends javax.swing.JFrame {
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, 1162, Short.MAX_VALUE)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(jLabel4)
@@ -481,7 +481,7 @@ public class Control_Asistencia extends javax.swing.JFrame {
 
     private void jMenu6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu6MouseClicked
     CarrerasJD ventana = new CarrerasJD(this, true);
-                ventana.setVisible(true);        // TODO add your handling code here:
+                ventana.setVisible(true);        
     }//GEN-LAST:event_jMenu6MouseClicked
     
     /*
@@ -506,7 +506,7 @@ public class Control_Asistencia extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new Control_Asistencia().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new Main().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
