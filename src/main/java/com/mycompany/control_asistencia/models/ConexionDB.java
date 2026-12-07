@@ -1,7 +1,7 @@
 //clase Conexion  dentro de  carpeta models
 
  
-package com.mycompany.control_asistencia.mx.pitalla.controldeasistencia.entities;
+package com.mycompany.control_asistencia.models;
  
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;

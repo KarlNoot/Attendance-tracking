@@ -1,6 +1,6 @@
 
  
-package com.mycompany.control_asistencia.mx.pitalla.controldeasistencia.entities;
+package com.mycompany.control_asistencia.entities;
 
 
 public class Alumno {

@@ -1,7 +1,7 @@
 
-package com.mycompany.control_asistencia;
-import com.mycompany.control_asistencia.mx.pitalla.controldeasistencia.entities.Carrera; // Verifica que sea la ruta de tu clase Carrera
-import com.mycompany.control_asistencia.mx.pitalla.controldeasistencia.entities.CarreraController;
+package com.mycompany.control_asistencia.views;
+import com.mycompany.control_asistencia.entities.Carrera; // Verifica que sea la ruta de tu clase Carrera
+import com.mycompany.control_asistencia.controllers.CarreraController;
 import javax.swing.JOptionPane;
 
 
@@ -19,11 +19,24 @@ public class CarrerasJD extends javax.swing.JDialog {
         this.carrerasController.llenarTabla(tblCarreras);
         
         this.carreraSeleccionada = new Carrera();
+        
+        btnActualizar.setVisible(false);
+        btnCancelar.setVisible(false);
+        
+        
     
    
            
     }
-
+    public void reset(){
+        btnActualizar.setVisible(false);
+        btnCancelar.setVisible(false);
+        
+        tfCampus.setText("");
+        tfNombre.setText("");
+        tfTelefono.setText("");
+        
+    }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -41,8 +54,10 @@ public class CarrerasJD extends javax.swing.JDialog {
         jLabel4 = new javax.swing.JLabel();
         tfCampus = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
-        btnGuardar = new javax.swing.JButton();
+        btnCancelar = new javax.swing.JButton();
         btnEditar = new javax.swing.JButton();
+        btnGuardar1 = new javax.swing.JButton();
+        btnActualizar = new javax.swing.JButton();
 
         jButton3.setBackground(new java.awt.Color(88, 101, 242));
         jButton3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -126,11 +141,11 @@ public class CarrerasJD extends javax.swing.JDialog {
         jLabel5.setForeground(new java.awt.Color(0, 102, 204));
         jLabel5.setText("Nombre");
 
-        btnGuardar.setBackground(new java.awt.Color(88, 101, 242));
-        btnGuardar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnGuardar.setForeground(new java.awt.Color(255, 255, 255));
-        btnGuardar.setText("Guardar");
-        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
+        btnCancelar.setBackground(new java.awt.Color(88, 101, 242));
+        btnCancelar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCancelar.setForeground(new java.awt.Color(255, 255, 255));
+        btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
 
         btnEditar.setBackground(new java.awt.Color(88, 101, 242));
         btnEditar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -138,14 +153,26 @@ public class CarrerasJD extends javax.swing.JDialog {
         btnEditar.setText("Editar");
         btnEditar.addActionListener(this::btnEditarActionPerformed);
 
+        btnGuardar1.setBackground(new java.awt.Color(88, 101, 242));
+        btnGuardar1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnGuardar1.setForeground(new java.awt.Color(255, 255, 255));
+        btnGuardar1.setText("Guardar");
+        btnGuardar1.addActionListener(this::btnGuardar1ActionPerformed);
+
+        btnActualizar.setBackground(new java.awt.Color(88, 101, 242));
+        btnActualizar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnActualizar.setForeground(new java.awt.Color(255, 255, 255));
+        btnActualizar.setText("Actualizar");
+        btnActualizar.addActionListener(this::btnActualizarActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(14, 14, 14)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(14, 14, 14)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(tfTelefono, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 379, Short.MAX_VALUE)
@@ -157,11 +184,14 @@ public class CarrerasJD extends javax.swing.JDialog {
                                 .addComponent(jLabel1)
                                 .addGap(67, 67, 67)
                                 .addComponent(jLabel3))
-                            .addComponent(jLabel5)))
+                            .addComponent(jLabel5))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 417, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(6, 6, 6)
+                        .addComponent(btnActualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(78, 78, 78)))
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -169,6 +199,11 @@ public class CarrerasJD extends javax.swing.JDialog {
                         .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 419, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(24, 24, 24))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(16, 16, 16)
+                    .addComponent(btnGuardar1, javax.swing.GroupLayout.PREFERRED_SIZE, 417, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(495, Short.MAX_VALUE)))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -198,24 +233,29 @@ public class CarrerasJD extends javax.swing.JDialog {
                 .addComponent(jLabel2)
                 .addGap(18, 18, 18)
                 .addComponent(tfTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 63, Short.MAX_VALUE)
-                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(27, 27, 27))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnActualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(84, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                    .addContainerGap(436, Short.MAX_VALUE)
+                    .addComponent(btnGuardar1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(17, 17, 17)))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -236,21 +276,18 @@ public class CarrerasJD extends javax.swing.JDialog {
     
     }//GEN-LAST:event_btnEliminarActionPerformed
 
-    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-                                          
-        Carrera carrera = new Carrera(0, tfNombre.getText(), tfCampus.getText(), tfTelefono.getText());
-        carrerasController.insertar(carrera);
-        JOptionPane.showMessageDialog(null, "Carrera guardada");
-        carrerasController.llenarTabla(tblCarreras);
-        
-        tfNombre.setText("");
-        tfCampus.setText("");
-        tfTelefono.setText("");
-    
-    }//GEN-LAST:event_btnGuardarActionPerformed
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+    reset();
+    }//GEN-LAST:event_btnCancelarActionPerformed
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        // TODO add your handling code here:
+        btnActualizar.setVisible(true);
+        btnCancelar.setVisible(true);
+        
+        Carrera carrera = carrerasController.obtenerPorId( carreraSeleccionada.getId());
+        tfNombre.setText( carrera.getNombre() );
+        tfCampus.setText( carrera.getCampus() );
+        tfTelefono.setText( carrera.getTelefono() );
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
@@ -276,6 +313,33 @@ public class CarrerasJD extends javax.swing.JDialog {
     
     
     }//GEN-LAST:event_tblCarrerasMouseReleased
+
+    private void btnGuardar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardar1ActionPerformed
+    Carrera carrera = new Carrera(0, tfNombre.getText(), tfCampus.getText(), tfTelefono.getText());
+        carrerasController.insertar(carrera);
+        JOptionPane.showMessageDialog(null, "Carrera guardada");
+        carrerasController.llenarTabla(tblCarreras);
+        
+        tfNombre.setText("");
+        tfCampus.setText("");
+        tfTelefono.setText("");
+    
+    }//GEN-LAST:event_btnGuardar1ActionPerformed
+
+    private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
+    Carrera carrera = new Carrera(carreraSeleccionada.getId(), tfNombre.getText(), tfCampus.getText(), tfTelefono.getText());
+    
+    if (carrerasController.actualizar(carrera)) {
+        
+        JOptionPane.showMessageDialog(this, "Carrera actualizada exitosamente!");
+        carrerasController.llenarTabla(tblCarreras);
+        reset();
+    }else{
+                JOptionPane.showMessageDialog(this, "Vuelve intentarlo!");
+                }
+    
+    
+    }//GEN-LAST:event_btnActualizarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -316,9 +380,11 @@ public class CarrerasJD extends javax.swing.JDialog {
         
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnActualizar;
+    private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnEditar;
     private javax.swing.JButton btnEliminar;
-    private javax.swing.JButton btnGuardar;
+    private javax.swing.JButton btnGuardar1;
     private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

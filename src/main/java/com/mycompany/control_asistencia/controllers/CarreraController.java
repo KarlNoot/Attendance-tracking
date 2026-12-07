@@ -1,5 +1,7 @@
-package com.mycompany.control_asistencia.mx.pitalla.controldeasistencia.entities;
-
+package com.mycompany.control_asistencia.controllers;
+ 
+import com.mycompany.control_asistencia.entities.Carrera;
+import com.mycompany.control_asistencia.models.CarreraModel;
 import java.util.List;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
@@ -44,6 +46,24 @@ public class CarreraController {
     public boolean eliminar(int id) {
         return carreraModel.eliminar(id);
     }
+
+
+
+
+    
+//obtenemos un registro por su id
+public Carrera obtenerPorId(int id){
+        return carreraModel.obtenerPorId(id);
+    }
+   
+    //actualizamos la informacion de una carrera
+public boolean actualizar(Carrera carrera){
+        return carreraModel.actualizar(carrera);
+    }
+
+public List<Carrera>  listar(){  
+       return  carreraModel.listar();
+    }
+
+
 }
-
-

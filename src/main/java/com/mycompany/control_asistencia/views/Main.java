@@ -1,4 +1,4 @@
-package com.mycompany.control_asistencia;
+package com.mycompany.control_asistencia.views;
 
 import javax.swing.JOptionPane;
 
