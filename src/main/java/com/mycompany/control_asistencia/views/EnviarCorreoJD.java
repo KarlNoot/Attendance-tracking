@@ -345,6 +345,7 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
         jPanel9.setLayout(jPanel9Layout);
         jPanel9Layout.setHorizontalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jTextField2)
             .addGroup(jPanel9Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -353,11 +354,8 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
                     .addGroup(jPanel9Layout.createSequentialGroup()
                         .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jTextField1)
-                            .addGroup(jPanel9Layout.createSequentialGroup()
-                                .addGap(9, 9, 9)
-                                .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addComponent(jButton3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addContainerGap())))
-            .addComponent(jTextField2)
         );
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -468,7 +466,28 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
     }//GEN-LAST:event_btnEnviarCorreoActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-        // TODO add your handling code here:
+     String asunto = jTextField1.getText().trim();
+    String mensaje = jTextField2.getText().trim();
+
+    if (asunto.isEmpty() || mensaje.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Por favor, completa el asunto y el mensaje antes de enviar.",
+            "Campos vacíos",
+            javax.swing.JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    javax.swing.JOptionPane.showMessageDialog(
+        this,
+        "Correo enviado, te contestaremos en un plazo de 24 horas.",
+        "Correo enviado",
+        javax.swing.JOptionPane.INFORMATION_MESSAGE
+    );
+
+    this.dispose(); // Cierra la ventana EnviarCorreoJD después de dar clic en Aceptar
+
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
@@ -484,7 +503,13 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-    
+        javax.swing.JOptionPane.showMessageDialog(
+        this,
+        "Correo enviado, te contestaremos en un plazo de 24 horas.",
+        "Correo enviado",
+        javax.swing.JOptionPane.INFORMATION_MESSAGE
+    );
+    this.dispose();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField2ActionPerformed

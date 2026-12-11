@@ -4,6 +4,12 @@
  */
 package com.mycompany.control_asistencia.views;
 
+import com.mycompany.control_asistencia.controllers.AuthController;
+import com.mycompany.control_asistencia.controllers.AuthException;
+import com.mycompany.control_asistencia.models.SesionUsuario;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author alumnog
@@ -11,6 +17,7 @@ package com.mycompany.control_asistencia.views;
 public class LoginJD extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginJD.class.getName());
+    private final AuthController authController = new AuthController();
 
     /**
      * Creates new form EnviarCorreoJD
@@ -18,6 +25,10 @@ public class LoginJD extends javax.swing.JDialog {
     public LoginJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        setLocationRelativeTo(parent);
+        getRootPane().setDefaultButton(jButton3);
+        jTextField1.setToolTipText("Matricula registrada en el sistema");
+        jPasswordField1.setToolTipText("Contrasena de la cuenta de prueba");
     }
 
     /**
@@ -495,16 +506,118 @@ public class LoginJD extends javax.swing.JDialog {
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
+        jPasswordField1.requestFocusInWindow();
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
+        intentarLogin();
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jPasswordField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPasswordField1ActionPerformed
-        // TODO add your handling code here:
+        intentarLogin();
     }//GEN-LAST:event_jPasswordField1ActionPerformed
+
+    private boolean loginEnCurso = false;
+
+    /**
+     * Ejecuta la autenticacion fuera del Event Dispatch Thread.
+     * La consulta MySQL y BCrypt pueden tardar; si se ejecutan en el hilo de
+     * Swing, la ventana queda congelada y los mensajes de error no aparecen
+     * hasta que termine la operacion.
+     */
+    private void intentarLogin() {
+        if (loginEnCurso) {
+            return;
+        }
+
+        String matricula = jTextField1.getText() == null
+                ? "" : jTextField1.getText().trim();
+        char[] password = jPasswordField1.getPassword();
+
+        if (matricula.isBlank()) {
+            JOptionPane.showMessageDialog(this, "Ingrese su matricula.",
+                    "Iniciar sesion", JOptionPane.WARNING_MESSAGE);
+            jTextField1.requestFocusInWindow();
+            java.util.Arrays.fill(password, '\0');
+            return;
+        }
+        if (password.length == 0) {
+            JOptionPane.showMessageDialog(this, "Ingrese su contrasena.",
+                    "Iniciar sesion", JOptionPane.WARNING_MESSAGE);
+            jPasswordField1.requestFocusInWindow();
+            return;
+        }
+
+        loginEnCurso = true;
+        jButton3.setEnabled(false);
+        jTextField1.setEnabled(false);
+        jPasswordField1.setEnabled(false);
+        jButton3.setText("VERIFICANDO...");
+
+        new javax.swing.SwingWorker<SesionUsuario, Void>() {
+            @Override
+            protected SesionUsuario doInBackground() throws Exception {
+                return authController.autenticar(matricula, password);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    SesionUsuario sesion = get();
+                    logger.log(java.util.logging.Level.INFO,
+                            "Acceso correcto: {0}", sesion);
+                    jPasswordField1.setText("");
+                    dispose();
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    Throwable causa = ex.getCause();
+                    if (causa instanceof AuthException) {
+                        AuthException authError = (AuthException) causa;
+                        logger.log(java.util.logging.Level.INFO,
+                                "Acceso rechazado: {0}", authError.getMessage());
+                        JOptionPane.showMessageDialog(LoginJD.this,
+                                authError.getMessage(), "Iniciar sesion",
+                                JOptionPane.WARNING_MESSAGE);
+                        jPasswordField1.setText("");
+                        jPasswordField1.requestFocusInWindow();
+                    } else if (causa instanceof SQLException) {
+                        logger.log(java.util.logging.Level.SEVERE,
+                                "No se pudo consultar la base de datos durante el login.", causa);
+                        JOptionPane.showMessageDialog(LoginJD.this,
+                                "No se pudo conectar o consultar la base de datos.\n"
+                                + "Revise config/db.properties, el servicio MySQL y la consola Output.\n\n"
+                                + "Detalle: " + causa.getMessage(),
+                                "Error de base de datos", JOptionPane.ERROR_MESSAGE);
+                    } else {
+                        logger.log(java.util.logging.Level.SEVERE,
+                                "Error inesperado durante el login.", causa);
+                        JOptionPane.showMessageDialog(LoginJD.this,
+                                "Ocurrio un error inesperado al iniciar sesion.\n"
+                                + (causa == null ? "" : causa.getMessage()),
+                                "Iniciar sesion", JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    logger.log(java.util.logging.Level.WARNING,
+                            "Se interrumpio el inicio de sesion.", ex);
+                    JOptionPane.showMessageDialog(LoginJD.this,
+                            "El inicio de sesion fue interrumpido. Intente nuevamente.",
+                            "Iniciar sesion", JOptionPane.WARNING_MESSAGE);
+                } catch (java.util.concurrent.CancellationException ex) {
+                    logger.log(java.util.logging.Level.WARNING,
+                            "Se cancelo el inicio de sesion.", ex);
+                } finally {
+                    java.util.Arrays.fill(password, '\0');
+                    loginEnCurso = false;
+                    if (isDisplayable()) {
+                        jButton3.setText("INGRESAR");
+                        jButton3.setEnabled(true);
+                        jTextField1.setEnabled(true);
+                        jPasswordField1.setEnabled(true);
+                    }
+                }
+            }
+        }.execute();
+    }
 
     /**
      * @param args the command line arguments

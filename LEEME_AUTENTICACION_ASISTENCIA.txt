@@ -1,0 +1,133 @@
+CONTROL DE ASISTENCIA - AUTENTICACION, ASISTENCIA Y JUSTIFICACIONES
+===================================================================
+
+1. CONFIGURACION DE LA BASE DE DATOS
+------------------------------------
+La URL, usuario y contrasena se leen desde config/db.properties, variables
+ATTENDANCE_DB_URL / ATTENDANCE_DB_USER / ATTENDANCE_DB_PASSWORD o propiedades
+-Dattendance.db.url / -Dattendance.db.user / -Dattendance.db.password.
+
+IMPORTANTE PARA ESTA INSTALACION:
+- Conserve el config/db.properties que ya usa su equipo.
+- Si db.url apunta al servidor remoto compartido, no lo reemplace por localhost
+  ni copie encima el archivo real con el ejemplo.
+- config/db.properties se excluye del ZIP y de Git para no distribuir secretos.
+- config/db.properties.example es solo una plantilla; requiere que se configure
+  el endpoint correspondiente antes de ejecutar.
+
+La URL predeterminada interna de respaldo apunta a localhost si no existe una
+configuracion externa. La conexion remota depende de que se mantenga el
+config/db.properties/ATTENDANCE_DB_URL de la instalacion.
+
+2. CUENTAS FICTICIAS DE DEMOSTRACION
+------------------------------------
+Las contrasenas son ficticias, se validan con BCrypt en Java y NO se leen de
+la columna password de MySQL. Los hashes BCrypt se generan a partir del patron
+de claves de demostracion dentro de CredencialesPrueba.java, evitando que un
+hash desactualizado no corresponda con la clave publicada.
+
+IMPORTANTE: el campo Usuario solicita el valor itson_id (matricula), NO el id
+interno. El ID interno solo determina que cuenta demo se valida despues de
+buscar la matricula en alumnos o maestros.
+
+Cuentas demo disponibles (ID interno -> contrasena):
+MAESTROS: 1 -> DemoMaestro1!; 2002 -> DemoMaestro2002!;
+          2003 -> DemoMaestro2003!; 2004 -> DemoMaestro2004!
+ALUMNOS:  218945 -> DemoAlumno218945!; 5002 -> DemoAlumno5002!;
+          5003 -> DemoAlumno5003!; 5004 -> DemoAlumno5004!
+
+Para conocer la matricula asociada a cada ID, ejecutar las consultas que
+aparecen en PRUEBAS_LOGIN_Y_PERFILES.txt. La fila debe existir en la tabla
+correspondiente y el ID interno debe coincidir con una cuenta demo. No use
+estas cuentas ficticias para produccion.
+
+3. FLUJO DE USO
+---------------
+* LoginJD: matricula + contrasena. Si la matricula existe en alumnos y en
+  maestros, la contrasena valida identifica una cuenta unica.
+* Main: muestra nombre y rol de la sesion, carga las clases reales y oculta las
+  acciones que no corresponden al rol.
+* Registrar asistencia: el maestro elige una de SUS clases y un alumno con
+  alumnos_clases.estado = 'activo'. Puede registrar entrada y salida.
+* El alumno solo consulta su propio historial de asistencias.
+* Justificaciones: el alumno envia para si mismo, consulta sus propias
+  solicitudes y estados; el maestro solo ve solicitudes de sus clases, puede
+  aprobar/rechazar y tambien registrar una justificacion para un alumno activo
+  de una de sus clases.
+* Cerrar sesion invalida SesionUsuario y vuelve al login.
+
+4. REGLAS DE ASISTENCIA
+----------------------
+* No se registra una entrada si ya existe cualquier registro para esa clase,
+  alumno y fecha.
+* No se registra una salida sin entrada previa.
+* No se registra una salida dos veces.
+* No se elimina historial: la salida actualiza hora_salida.
+* La fila de clases se bloquea con SELECT ... FOR UPDATE y se traducen errores
+  de unicidad de MySQL.
+* Para reforzar duplicados frente a otros escritores, revise y aplique en una
+  base aislada database/mejora_asistencias_unique.sql despues de comprobar que
+  no existan duplicados.
+
+5. COLUMNA asistencias.estatus
+------------------------------
+La aplicacion inspecciona information_schema.COLUMNS para leer tipo, dominio,
+DEFAULT y nulabilidad. No presupone que el valor de presencia se llame
+"Presente".
+
+* Para ENUM, el codigo reconoce nombres habituales. Si el esquema tiene un
+  literal personalizado, configure asistencias.estatusEntrada con el valor
+  exacto permitido por el ENUM.
+* Para VARCHAR/CHAR personalizado, configure asistencias.estatusEntrada si el
+  DEFAULT no significa presencia. Si existe un CHECK, el literal configurado
+  debe aparecer explicitamente en la restriccion.
+* Nunca se usa DEFAULT='Falta' para registrar una entrada valida.
+* La salida solo cambia hora_salida y conserva el estatus.
+* Entrada y salida usan America/Hermosillo; no dependen de CURRENT_TIME del
+  servidor MySQL.
+* Si el ENUM no contiene estado de presencia, revise el SQL de diagnostico y
+  el generador database/migracion_asistencias_estatus_presencia.sql. Este
+  archivo solo genera una sentencia para revision; no ejecuta ALTER.
+* Cuando se aprueba una justificacion, se intenta sincronizar solo una fila de
+  asistencia con la misma clave alumno_id + clase_id + fecha, si el estado
+  Justificada es permitido. Se guarda motivo_justificacion si existe. Si no
+  hay fila, no se crea; si hay varias, se revierte la aprobacion.
+
+6. JUSTIFICACIONES
+------------------
+* database/crear_justificaciones.sql incluye UNIQUE por alumno_id, clase_id y
+  fecha_falta para instalaciones nuevas.
+* En instalaciones existentes, use database/migracion_justificaciones_unique.sql
+  solo despues de respaldar y verificar que no existen duplicados.
+* El alumno consulta unicamente sus solicitudes.
+* El maestro consulta solicitudes de sus clases y solo opera solicitudes
+  Pendientes de esas clases.
+* El modelo valida identidad/rol incluso si se llama sin pasar por la vista.
+
+7. COMPILACION Y EJECUCION EN NETBEANS
+--------------------------------------
+Requisitos indicados por el proyecto: JDK 26 y Maven.
+En NetBeans: abrir como proyecto Maven, seleccionar Java Platform 26 y ejecutar
+Run Project sobre com.mycompany.control_asistencia.views.Main.
+
+Consola:
+    mvn clean test
+    mvn package
+
+Antes de ejecutar, asegure que el config/db.properties propio siga presente en
+el directorio de trabajo. Nunca lo agregue al ZIP ni al repositorio.
+
+8. PRUEBAS Y ESTADO DE VALIDACION
+---------------------------------
+Se incluyen pruebas JUnit para las ocho claves demo y AuthController usando
+un modelo simulado. Estas pruebas permiten comprobar el rol y la creacion de
+sesion sin conectarse a MySQL. Tambien se conservan las pruebas previas de
+seguridad de asistencia y justificaciones.
+
+Ejecute desde NetBeans (Test) o desde consola con `mvn test`.
+No se pudieron ejecutar mvn clean test ni mvn package en el entorno de
+preparacion: Maven no esta instalado y el proyecto declara JDK 26 mientras
+el entorno tiene JDK 21. Por tanto, las pruebas nuevas quedaron agregadas pero
+NO se afirma que hayan sido ejecutadas. Tampoco se ejecutaron pruebas de
+integracion con MySQL; no se incluyo config/db.properties y no se consulto ni
+modifico el servidor remoto.

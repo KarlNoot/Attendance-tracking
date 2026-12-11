@@ -1,0 +1,82 @@
+PRUEBAS DE INICIO DE SESION Y PERFILES
+=====================================
+
+OBJETIVO
+Probar el acceso con las cuentas ficticias de alumno y maestro antes de
+implementar autenticacion real. No se modifican tablas ni datos de MySQL.
+
+CUENTAS DE DEMOSTRACION
+Las contrasenas conservan el patron definido en CredencialesPrueba.java:
+
+MAESTROS
+- ID interno 1:     DemoMaestro1!
+- ID interno 2002:  DemoMaestro2002!
+- ID interno 2003:  DemoMaestro2003!
+- ID interno 2004:  DemoMaestro2004!
+
+ALUMNOS
+- ID interno 218945: DemoAlumno218945!
+- ID interno 5002:   DemoAlumno5002!
+- ID interno 5003:   DemoAlumno5003!
+- ID interno 5004:   DemoAlumno5004!
+
+IMPORTANTE SOBRE EL CAMPO USUARIO
+El campo usuario del login solicita itson_id (matricula), NO el id interno
+mostrado arriba. Para saber que matricula corresponde a cada ID, ejecutar
+en MySQL Workbench (ajusta el nombre de la base si es diferente):
+
+USE `pitalla-itson`;
+SELECT id, itson_id, nombre FROM alumnos
+WHERE id IN (218945, 5002, 5003, 5004);
+SELECT id, itson_id, nombre FROM maestros
+WHERE id IN (1, 2002, 2003, 2004);
+
+Si una consulta no devuelve una fila, esa cuenta demo no tiene registro
+correspondiente en esa tabla y no podra entrar por el flujo actual. No crear
+ni modificar registros hasta confirmar el esquema y los datos disponibles.
+
+CAMBIO TECNICO
+Los hashes BCrypt de las cuentas demo ahora se generan al inicializar la
+clase usando exactamente la contrasena documentada. Esto evita que un hash
+incorrecto o desactualizado provoque el mensaje de contrasena incorrecta.
+Las contrasenas siguen sin guardarse en MySQL. Es una solucion temporal
+exclusiva para pruebas academicas; no usar en produccion.
+
+PRUEBAS UNITARIAS
+En NetBeans: clic derecho al proyecto > Test.
+Desde terminal con JDK compatible: mvn test
+
+Se agrego CredencialesPruebaTest para comprobar las ocho claves demo, el
+rechazo de una clave incorrecta y el rechazo de una cuenta inexistente.
+
+FLUJO DE PRUEBA MANUAL
+1. Verifica que config/db.properties este configurado y que MySQL este activo.
+2. Ejecuta las consultas anteriores y copia el itson_id de la fila elegida.
+3. Inicia sesion usando ese itson_id y la clave demo asociada al ID interno.
+4. Comprueba que el menu y las ventanas correspondan al rol esperado.
+5. Cierra sesion y repite con una cuenta del otro rol.
+
+LIMITACION
+Este cambio corrige la correspondencia contrasena-hash, pero no inventa
+matriculas ni inserta perfiles en MySQL. El inicio de sesion sigue necesitando
+que la matricula exista en alumnos o maestros y que su ID interno sea uno de
+los IDs demo registrados.
+
+CORRECCION DEL BLOQUEO DE LA VENTANA DE LOGIN
+---------------------------------------------
+La autenticacion se ejecuta ahora en un SwingWorker, fuera del hilo de
+interfaz de Swing. Antes, intentarLogin() llamaba directamente a
+AuthController.autenticar() desde el evento del boton. Ese metodo consulta
+MySQL y valida BCrypt; al ejecutarse en el Event Dispatch Thread, la ventana
+podia quedarse sin responder mientras esperaba la consulta o el calculo, y
+los mensajes no podian mostrarse hasta que terminara.
+
+Con el cambio:
+- La ventana sigue respondiendo mientras se consulta MySQL y se valida BCrypt.
+- El boton muestra VERIFICANDO... y se deshabilita para evitar doble envio.
+- Si la clave o matricula no coinciden, se muestra el mensaje de AuthException.
+- Si falla MySQL, se muestra un dialogo con el detalle SQL y se registra la
+  excepcion completa en Output.
+- Si la autenticacion funciona, se crea la sesion y se cierra el dialogo para
+  que Main muestre el menu correspondiente.
+- Al terminar o fallar, el boton y los campos se habilitan de nuevo.

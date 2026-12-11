@@ -38,6 +38,17 @@ import javax.swing.SwingWorker;
 import javax.swing.SpinnerDateModel;
 import javax.swing.table.DefaultTableModel;
 
+/**
+ * Formulario legado del modulo de justificaciones.
+ *
+ * <p>Fue reemplazado por {@link EnviarJustificacionJD} y
+ * {@link GestionJustificacionesJD}, que separan el flujo del alumno y del
+ * maestro y aplican las guardas de sesion. Esta clase se conserva solo por
+ * compatibilidad historica; no se invoca desde {@link Main}.</p>
+ *
+ * @deprecated usar las vistas por rol en su lugar.
+ */
+@Deprecated
 public class JustificarFaltaJD extends JDialog {
 
     // Colores de la identidad visual del proyecto

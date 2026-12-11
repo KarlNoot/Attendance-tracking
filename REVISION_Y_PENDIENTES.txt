@@ -1,0 +1,53 @@
+REVISION DE LA COPIA - 11/12/2026
+=================================
+
+CAMBIOS APLICADOS EN ESTA ENTREGA
+---------------------------------
+- Se reforzo el control de acceso en las ventanas ReporteAsistenciaMaestros y
+  CarrerasJD: ambas exigen una sesion MAESTRO incluso si se intentan abrir
+  directamente, fuera del menu.
+- El menu de reporte de maestros ahora se oculta a las cuentas ALUMNO.
+- Se elimino la doble apertura de la ventana EnviarCorreoJD.
+- Se retiro de HistorialCalificacionesJD un metodo privado no utilizado que
+  creaba/alteraba tablas e insertaba datos de demostracion al ejecutarse.
+- Se retiro config/db.properties porque contenia datos de conexion privados.
+  Configure su propia copia a partir de config/db.properties.example.
+- Se excluyeron .git y target del ZIP final; no son necesarios para abrir el
+  proyecto Maven en NetBeans y target se regenera al compilar.
+
+LIMITACIONES QUE SIGUEN PENDIENTES
+----------------------------------
+- ConsultarHorarios, PlanEstudios y ReporteAsistenciaMaestros siguen mostrando
+  datos estaticos/de demostracion. No se conectaron a tablas reales porque en
+  los scripts incluidos no hay un esquema verificable para horarios/planes y
+  el reporte no define su criterio funcional. No deben presentarse como datos
+  actuales de la base de datos.
+- HistorialCalificacionesJD tambien conserva una lista estatica de ejemplo en
+  cargarCalificaciones. La busqueda de alumno consulta MySQL, pero las notas
+  mostradas no provienen de una tabla real. Para completarlo hace falta
+  confirmar el esquema real de calificaciones/materias y sus relaciones.
+- La autenticacion de esta copia usa cuentas de demostracion en
+  CredencialesPrueba; sus hashes BCrypt se generan desde las claves demo al
+  iniciar la clase. No autentica contra una columna password de MySQL. No usar
+  como autenticacion de produccion.
+- Se agregaron pruebas JUnit para las ocho claves demo y AuthController usando
+  un modelo simulado; permiten verificar los roles sin MySQL. No se ejecutaron
+  en este entorno porque Maven no esta instalado y se requiere JDK 26.
+- No se ejecutaron migraciones SQL ni se contacto la base remota. Los scripts
+  de database deben revisarse y probarse primero en una copia de la BD.
+
+VALIDACION DEL ENTORNO
+----------------------
+- El entorno disponible tiene Java 21; pom.xml declara maven.compiler.release=26.
+- Maven no esta instalado en este entorno. Por ello no fue posible ejecutar
+  mvn clean test ni mvn package, y no se afirma que esta entrega compile.
+- La validacion completa debe hacerse en NetBeans con JDK 26 y Maven, sobre
+  una base de datos de pruebas.
+
+CONFIGURACION
+-------------
+1. Copie config/db.properties.example como config/db.properties.
+2. Configure URL, usuario y contrasena de la instancia que corresponda.
+3. No comparta ni confirme db.properties: esta excluido por .gitignore.
+4. Antes de aplicar cualquier SQL de migracion, haga respaldo y compruebe
+   duplicados con los scripts de diagnostico incluidos.

@@ -3,6 +3,8 @@ package com.mycompany.control_asistencia.views;
 import com.mycompany.control_asistencia.entities.Carrera; // Verifica que sea la ruta de tu clase Carrera
 import com.mycompany.control_asistencia.controllers.CarreraController;
 import javax.swing.JOptionPane;
+import com.mycompany.control_asistencia.entities.RolUsuario;
+import com.mycompany.control_asistencia.models.SesionUsuario;
 
 
 
@@ -14,6 +16,7 @@ public class CarrerasJD extends javax.swing.JDialog {
     
     public CarrerasJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        SesionUsuario.requerirRol(RolUsuario.MAESTRO);
         initComponents();
         this.carrerasController = new CarreraController();
         this.carrerasController.llenarTabla(tblCarreras);

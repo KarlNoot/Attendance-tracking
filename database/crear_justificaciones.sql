@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS justificaciones (
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uk_justificaciones_alumno_clase_fecha (alumno_id, clase_id, fecha_falta),
     INDEX idx_justificaciones_alumno (alumno_id),
     INDEX idx_justificaciones_clase (clase_id),
     INDEX idx_justificaciones_estado (estado),
