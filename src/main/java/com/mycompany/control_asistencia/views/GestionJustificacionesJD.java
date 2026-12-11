@@ -1,6 +1,8 @@
 package com.mycompany.control_asistencia.views;
 
 import com.mycompany.control_asistencia.controllers.JustificacionController;
+import com.mycompany.control_asistencia.entities.RolUsuario;
+import com.mycompany.control_asistencia.models.SesionUsuario;
 import java.awt.*;
 import java.util.List;
 import javax.swing.*;
@@ -13,6 +15,7 @@ public class GestionJustificacionesJD extends JDialog {
     private static final Color AZUL=new Color(88,101,242);
     private static final Color BLANCO=Color.WHITE;
     private final JustificacionController controller=new JustificacionController();
+    private final JFrame parent;
     private final DefaultTableModel modelo=new DefaultTableModel(
         new Object[]{"ID","Matricula","Alumno","Materia","Fecha","Motivo","Estado"},0) {
         public boolean isCellEditable(int r,int c){return false;}
@@ -21,6 +24,8 @@ public class GestionJustificacionesJD extends JDialog {
 
     public GestionJustificacionesJD(JFrame parent, boolean modal) {
         super(parent,modal);
+        this.parent = parent;
+        SesionUsuario.requerirRol(RolUsuario.MAESTRO);
         setTitle("Gestion de justificaciones");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(1050,620);
@@ -58,16 +63,22 @@ public class GestionJustificacionesJD extends JDialog {
         root.add(scroll,BorderLayout.CENTER);
 
         JButton actualizar=boton("Actualizar");
+        JButton registrar=boton("Registrar para alumno");
         JButton aprobar=boton("Aprobar");
         JButton rechazar=boton("Rechazar");
         JButton cerrar=boton("Cerrar");
         actualizar.addActionListener(e->cargar());
+        registrar.addActionListener(e->{
+            new EnviarJustificacionJD(parent, true).setVisible(true);
+            cargar();
+        });
         aprobar.addActionListener(e->cambiarEstado(true));
         rechazar.addActionListener(e->cambiarEstado(false));
         cerrar.addActionListener(e->dispose());
         JPanel actions=new JPanel(new FlowLayout(FlowLayout.RIGHT,9,0));
         actions.setOpaque(false);
-        actions.add(actualizar); actions.add(aprobar); actions.add(rechazar); actions.add(cerrar);
+        actions.add(actualizar); actions.add(registrar);
+        actions.add(aprobar); actions.add(rechazar); actions.add(cerrar);
         root.add(actions,BorderLayout.SOUTH);
         setContentPane(root);
     }

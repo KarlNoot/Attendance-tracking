@@ -2,6 +2,7 @@
 package com.mycompany.control_asistencia.views;
 
 import com.mycompany.control_asistencia.models.ConexionDB;
+import com.mycompany.control_asistencia.models.SesionUsuario;
 import java.
         sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,12 +17,14 @@ import java.sql.Statement;
 public class HistorialCalificacionesJD extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(HistorialCalificacionesJD.class.getName());
-    
+    private final SesionUsuario sesion;
+
     /**
      * Creates new form HistorrialCalificacionesJD
      */
     public HistorialCalificacionesJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
+        this.sesion = SesionUsuario.requerirActual();
         initComponents();
         configurarVentana();
     }
@@ -32,6 +35,13 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
         txtCarrera.setEditable(false);
         txtPromedio.setEditable(false);
         txtCreditos.setEditable(false);
+
+        if (sesion.esAlumno()) {
+            txtMatricula.setText(sesion.getMatricula());
+            txtMatricula.setEditable(false);
+            txtMatricula.setToolTipText(
+                    "Solo puedes consultar tus propias calificaciones.");
+        }
 
         cbPeriodo.setModel(new DefaultComboBoxModel<>(new String[]{
             "Mostrar todas",
@@ -436,9 +446,14 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
                                 
-      String matricula = txtMatricula.getText().trim();
+      String criterio = sesion.esAlumno()
+              ? String.valueOf(sesion.getId())
+              : txtMatricula.getText().trim();
+      if (sesion.esAlumno()) {
+          txtMatricula.setText(sesion.getMatricula());
+      }
 
-        if (matricula.isEmpty()) {
+        if (criterio.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Ingresa el ITSON ID o ID del alumno.", "Aviso", JOptionPane.WARNING_MESSAGE);
             txtMatricula.requestFocus();
             return;
@@ -452,8 +467,8 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
         try (Connection con = ConexionDB.getConnection();
              PreparedStatement ps = con.prepareStatement(sqlAlumno)) {
 
-            ps.setString(1, matricula);
-            ps.setString(2, matricula);
+            ps.setString(1, criterio);
+            ps.setString(2, criterio);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -533,14 +548,20 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
         }
     }
     private void limpiarCampos() {
-        txtMatricula.setText("");
+        txtMatricula.setText(sesion.esAlumno()
+                ? sesion.getMatricula()
+                : "");
         txtNombreAlumno.setText("");
         txtCarrera.setText("");
         txtPromedio.setText("");
         txtCreditos.setText("");
         cbPeriodo.setSelectedIndex(0);
         ((DefaultTableModel) tblCalificaciones.getModel()).setRowCount(0);
-        txtMatricula.requestFocus();
+        if (sesion.esAlumno()) {
+            btnBuscar.requestFocus();
+        } else {
+            txtMatricula.requestFocus();
+        }
     }
     private void inicializarBaseDeDatos() {
         String crearMaterias = "CREATE TABLE IF NOT EXISTS materias ("
@@ -572,8 +593,9 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
             // Reemplaza los 3 datos anteriores (si existen) por las 10 materias variadas que suman 325 créditos aprobados
             try (ResultSet rsMat = stmt.executeQuery("SELECT COUNT(*) FROM materias")) {
                 if (rsMat.next() && rsMat.getInt(1) <= 3) {
-                    stmt.executeUpdate("DELETE FROM calificaciones");
-                    stmt.executeUpdate("DELETE FROM materias");
+                    // Borrado masivo deshabilitado por seguridad.
+                    // Nunca deben ejecutarse DELETE sin WHERE sobre datos reales.
+                    // Este metodo permanece sin invocaciones en la aplicacion.
 
                     stmt.executeUpdate("INSERT INTO materias (clave, nombre, creditos) VALUES "
                             + "('ISW-101', 'Fundamentos de Programación', 35), "
@@ -635,11 +657,18 @@ public class HistorialCalificacionesJD extends javax.swing.JDialog {
         }
         //</editor-fold>
 
-        /* Create and display the dialog */
+        /* Exigir autenticacion tambien al ejecutar este formulario solo. */
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
             public void run() {
-                HistorialCalificacionesJD dialog = new HistorialCalificacionesJD(new javax.swing.JFrame(), true);
+                LoginJD login = new LoginJD(null, true);
+                login.setVisible(true);
+                if (!SesionUsuario.haySesion()) {
+                    return;
+                }
+                HistorialCalificacionesJD dialog =
+                        new HistorialCalificacionesJD(
+                                new javax.swing.JFrame(), true);
                 dialog.addWindowListener(new java.awt.event.WindowAdapter() {
                     @Override
                     public void windowClosing(java.awt.event.WindowEvent e) {

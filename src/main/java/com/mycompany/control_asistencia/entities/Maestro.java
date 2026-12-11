@@ -90,7 +90,7 @@ public class Maestro {
 
     @Override
     public String toString() {
-        return "Maestro{" + "id=" + id + ", carrera=" + carrera + ", nombre=" + nombre + ", correo=" + correo + ", telefono=" + telefono + ", rfc=" + rfc + ", password=" + password + '}';
+        return "Maestro{" + "id=" + id + ", carrera=" + carrera + ", nombre=" + nombre + ", correo=" + correo + ", telefono=" + telefono + ", rfc=" + rfc + '}';
     }
     
     

@@ -133,7 +133,7 @@ public class Alumno {
 
     @Override
     public String toString() {
-        return "Alumno{" + "id=" + id + ", carrera=" + carrera + ", itson_id=" + itson_id + ", nombre=" + nombre + ", fecha_nacimiento=" + fecha_nacimiento + ", telefono=" + telefono + ", correo=" + correo + ", semestre=" + semestre + ", adeudo=" + adeudo + ", becado=" + becado + ", created_at=" + created_at + ", password=" + password + '}';
+        return "Alumno{" + "id=" + id + ", carrera=" + carrera + ", itson_id=" + itson_id + ", nombre=" + nombre + ", fecha_nacimiento=" + fecha_nacimiento + ", telefono=" + telefono + ", correo=" + correo + ", semestre=" + semestre + ", adeudo=" + adeudo + ", becado=" + becado + ", created_at=" + created_at + '}';
     }
     
     

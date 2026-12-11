@@ -1,6 +1,13 @@
 package com.mycompany.control_asistencia.views;
 
+import com.mycompany.control_asistencia.controllers.AsistenciaController;
+import com.mycompany.control_asistencia.models.AsistenciaModel.ClaseOption;
+import com.mycompany.control_asistencia.models.SesionUsuario;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.logging.Level;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 public class Main extends javax.swing.JFrame {
     
@@ -11,13 +18,20 @@ public class Main extends javax.swing.JFrame {
      */
     public Main() {
         initComponents();
+        btnCerrar.addActionListener(e -> cerrarSesion());
 
-        btnJustificar.addActionListener(e -> {
-            TipoUsuarioJustificacionJD selector =
-                    new TipoUsuarioJustificacionJD(this, true);
-            selector.setVisible(true);
-        });
-
+        SesionUsuario sesion = SesionUsuario.getActual();
+        if (sesion == null) {
+            java.awt.EventQueue.invokeLater(() -> {
+                if (abrirLogin(this)) {
+                    aplicarSesion(SesionUsuario.requerirActual());
+                } else {
+                    dispose();
+                }
+            });
+            return;
+        }
+        aplicarSesion(sesion);
     }
 
     /**
@@ -438,23 +452,19 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEnviarCorreoActionPerformed
 
     private void btnEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntradaActionPerformed
-        // TODO add your handling code here:
+        abrirAsistencia();
     }//GEN-LAST:event_btnEntradaActionPerformed
 
     private void btnSalidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalidaActionPerformed
-        // TODO add your handling code here:
+        abrirAsistencia();
     }//GEN-LAST:event_btnSalidaActionPerformed
 
     private void btnVerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerActionPerformed
-        // TODO add your handling code here:
+        abrirAsistencia();
     }//GEN-LAST:event_btnVerActionPerformed
 
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
-    LoginJD ventana = new LoginJD(this, false);
-    ventana.setVisible(true);
-    System.out.println("Codigo Continuando");
-    ventana.setVisible(true);
-    System.out.println("Cargando Tabla");        // TODO add your handling code here:
+        abrirAsistencia();
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
@@ -462,22 +472,7 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jMenuItem6ActionPerformed
 
     private void jMenuItem4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem4ActionPerformed
-    int respuesta = JOptionPane.showConfirmDialog(
-    this, 
-    "¿Estás seguro que deseas cerrar tu sesión?", 
-    "Cerrando sesión", 
-    JOptionPane.YES_NO_OPTION
-    );
-
-    if (respuesta == JOptionPane.YES_OPTION) { // Equivale a 0
-    this.setVisible(false);
-    LoginJD ventanaLogin = new LoginJD(this, true);
-    ventanaLogin.setVisible(true); // Pausa la ejecución aquí hasta que LoginJD se cierre (por ser modal = true)
-    
-    // Código para validar la sesión después de cerrar LoginJD
-    
-    this.setVisible(true);
-    }
+        cerrarSesion();
     }//GEN-LAST:event_jMenuItem4ActionPerformed
 
     private void jMenu1MenuKeyPressed(javax.swing.event.MenuKeyEvent evt) {//GEN-FIRST:event_jMenu1MenuKeyPressed
@@ -490,18 +485,125 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jMenu6MouseClicked
 
     private void calificacionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_calificacionesActionPerformed
-    HistorialCalificacionesJD ventana = new HistorialCalificacionesJD (this, true);
-        ventana.setVisible(true); 
+        try {
+            HistorialCalificacionesJD ventana =
+                    new HistorialCalificacionesJD(this, true);
+            ventana.setVisible(true);
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La sesion ya no es valida. Vuelva a iniciar sesion.",
+                    "Calificaciones", JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_calificacionesActionPerformed
 
     private void btnJustificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJustificarActionPerformed
-        // TODO add your handling code here:
+        try {
+            SesionUsuario sesion = SesionUsuario.requerirActual();
+            if (sesion.esAlumno()) {
+                new EnviarJustificacionJD(this, true).setVisible(true);
+            } else {
+                new GestionJustificacionesJD(this, true).setVisible(true);
+            }
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La sesion ya no es valida. Vuelva a iniciar sesion.",
+                    "Justificaciones", JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_btnJustificarActionPerformed
 
     private void jMenu2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenu2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jMenu2ActionPerformed
-    
+
+    private void aplicarSesion(SesionUsuario sesion) {
+        boolean maestro = sesion.esMaestro();
+        jLabel2.setText(sesion.getNombre());
+        jLabel2.setToolTipText(sesion.getRol().getDescripcion()
+                + " | " + sesion.getMatricula());
+        setTitle("Control de Asistencia - "
+                + sesion.getRol().getDescripcion());
+        btnRegistrar.setVisible(maestro);
+        btnEntrada.setVisible(maestro);
+        btnSalida.setVisible(maestro);
+        btnVer.setText(maestro ? "Ver asistencias" : "Mis asistencias");
+        jMenu6.setVisible(maestro);
+        cargarClases(sesion);
+    }
+
+    private void cargarClases(SesionUsuario sesion) {
+        DefaultTableModel modelo = new DefaultTableModel(
+                new Object[]{"ID", "Materia", "Maestro", "Horario",
+                    "Aula", "Dias", "Ciclo", "Modalidad"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        tblClases.setModel(modelo);
+
+        try {
+            List<ClaseOption> clases = new AsistenciaController().listarClases();
+            for (ClaseOption clase : clases) {
+                modelo.addRow(new Object[]{
+                    clase.getId(),
+                    clase.getMateria(),
+                    sesion.esMaestro() ? sesion.getNombre() : clase.getMaestro(),
+                    clase.getHorario(),
+                    clase.getAula(),
+                    clase.getDias(),
+                    clase.getCiclo()
+                });
+            }
+            jLabel7.setText("Lista de clases LIC (" + clases.size() + ")");
+        } catch (SQLException ex) {
+            logger.log(Level.SEVERE, "No se pudieron cargar las clases.", ex);
+            JOptionPane.showMessageDialog(this,
+                    "No se pudieron cargar las clases.\n"
+                    + "Verifique config/db.properties y que MySQL este disponible.",
+                    "Clases", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException ex) {
+            logger.log(Level.SEVERE,
+                    "Error inesperado al cargar las clases.", ex);
+            JOptionPane.showMessageDialog(this,
+                    "No se pudieron cargar las clases de la sesion.",
+                    "Clases", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void abrirAsistencia() {
+        try {
+            new RegistrarAsistenciaJD(this).setVisible(true);
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La sesion ya no es valida. Vuelva a iniciar sesion.",
+                    "Asistencia", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void cerrarSesion() {
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                "¿Esta seguro que desea cerrar la sesion?",
+                "Cerrar sesion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        SesionUsuario.cerrar();
+        dispose();
+        if (abrirLogin(null)) {
+            new Main().setVisible(true);
+        }
+    }
+
+    private static boolean abrirLogin(java.awt.Frame parent) {
+        LoginJD login = new LoginJD(parent, true);
+        login.setVisible(true);
+        return SesionUsuario.haySesion();
+    }
+
     /*
      * @param args the command line arguments
      */
@@ -524,7 +626,12 @@ public class Main extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new Main().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> {
+            if (!abrirLogin(null)) {
+                return;
+            }
+            new Main().setVisible(true);
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

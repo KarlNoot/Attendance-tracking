@@ -1,0 +1,23 @@
+# Copie este archivo como config/db.properties y ajuste los valores.
+# config/db.properties esta ignorado por git: nunca lo confirme.
+#
+# Tambien puede usar variables de entorno:
+#   ATTENDANCE_DB_URL, ATTENDANCE_DB_USER, ATTENDANCE_DB_PASSWORD,
+#   ATTENDANCE_ESTATUS_ENTRADA, ATTENDANCE_ESTATUS_JUSTIFICADA
+# o propiedades -Dattendance.db.url=..., -Dattendance.db.user=...,
+# -Dattendance.db.password=... sin escribir secretos en el codigo.
+
+db.url=jdbc:mysql://localhost:3306/pitalla-itson?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Hermosillo&characterEncoding=UTF-8
+db.user=root
+db.password=
+
+# Opcional. En columnas ENUM, la aplicacion intenta detectar automaticamente
+# un valor que indique presencia (Presente / Asistencia / Asistio).
+# Si el esquema usa otro valor o VARCHAR con DEFAULT 'Falta', configure aqui
+# el valor exacto aceptado por su base de datos.
+# asistencias.estatusEntrada=Presente
+
+# Opcional. Solo si asistencias.estatus usa un dominio de texto/check distinto
+# o si el valor aprobado personalizado no es exactamente "Justificada".
+# El valor se valida contra ENUM/CHECK cuando el esquema expone esa restriccion.
+# asistencias.estatusJustificada=Justificada
